@@ -7,4 +7,14 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <PackageReference Include="DotNetEnv" Version="3.2.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Copy the GraphQL query next to the built program, so it can be found
+         wherever the program is run from. -->
+    <None Update="GitHub/Query.graphql" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

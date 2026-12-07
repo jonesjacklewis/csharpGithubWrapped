@@ -1,0 +1,45 @@
+query($username: String!, $from: DateTime!, $to: DateTime!) {
+  user(login: $username) {
+    contributionsCollection(from: $from, to: $to) {
+      totalCommitContributions
+      totalPullRequestContributions
+      totalIssueContributions
+      restrictedContributionsCount
+      contributionCalendar {
+        totalContributions
+        weeks {
+          contributionDays {
+            date
+            contributionCount
+          }
+        }
+      }
+      # Repositories created between $from and $to
+      repositoryContributions(first: 100) {
+        totalCount
+        nodes {
+          occurredAt
+          repository {
+            name
+            url
+            primaryLanguage {
+              name
+            }
+          }
+        }
+      }
+      # Commits made to each repository between $from and $to
+      commitContributionsByRepository(maxRepositories: 100) {
+        contributions {
+          totalCount
+        }
+        repository {
+          name
+          primaryLanguage {
+            name
+          }
+        }
+      }
+    }
+  }
+}

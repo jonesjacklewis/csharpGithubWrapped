@@ -1,2 +1,26 @@
-﻿// See https://aka.ms/new-console-template for more information
-Console.WriteLine("Hello, World!");
+﻿using GitHubWrapped.GitHub;
+using DotNetEnv;
+
+Env.TraversePath().Load();
+
+
+var token = Environment.GetEnvironmentVariable("GITHUB_TOKEN");
+var username = Environment.GetEnvironmentVariable("GITHUB_USERNAME");
+var yearString = Environment.GetEnvironmentVariable("YEAR");
+
+if (string.IsNullOrEmpty(token) || string.IsNullOrEmpty(username) || string.IsNullOrEmpty(yearString))
+{
+    Console.WriteLine("Missing required environment variables.");
+    return;
+}
+
+if (!int.TryParse(yearString, out var year))
+{
+    Console.WriteLine("Invalid year.");
+    return;
+}
+
+Console.WriteLine("Fetching repositories...");
+
+var client = new GitHubClient(token, username, year);
+client.GetRepositories();
