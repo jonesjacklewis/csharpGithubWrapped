@@ -1,4 +1,5 @@
 ﻿using GitHubWrapped.GitHub;
+using GitHubWrapped.Stats;
 using DotNetEnv;
 
 Env.TraversePath().Load();
@@ -23,4 +24,8 @@ if (!int.TryParse(yearString, out var year))
 Console.WriteLine("Fetching repositories...");
 
 var client = new GitHubClient(token, username, year);
-client.GetRepositories();
+var repositories = await client.GetRepositories();
+
+StatCalculator calculator = new(repositories);
+
+Console.WriteLine($"Total Contributions: {calculator.GetLongestStreak()}");
