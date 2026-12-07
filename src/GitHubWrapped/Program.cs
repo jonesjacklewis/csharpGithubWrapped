@@ -1,31 +1,42 @@
-﻿using GitHubWrapped.GitHub;
-using GitHubWrapped.Stats;
+﻿using System.Diagnostics.CodeAnalysis;
+using System.Text;
 using DotNetEnv;
+using GitHubWrapped.GitHub;
+using GitHubWrapped.Stats;
+
+static int GetYear()
+{
+    Console.Write("Enter year: ");
+    return int.Parse(Console.ReadLine() ?? throw new InvalidOperationException("Year is missing."));
+}
 
 Env.TraversePath().Load();
 
+string USERNAME = Environment.GetEnvironmentVariable("GITHUB_USERNAME") ?? throw new InvalidOperationException("GITHUB_USERNAME is missing.");
+string TOKEN = Environment.GetEnvironmentVariable("GITHUB_TOKEN") ?? throw new InvalidOperationException("GITHUB_TOKEN is missing.");
 
-var token = Environment.GetEnvironmentVariable("GITHUB_TOKEN");
-var username = Environment.GetEnvironmentVariable("GITHUB_USERNAME");
-var yearString = Environment.GetEnvironmentVariable("YEAR");
+if (string.IsNullOrEmpty(USERNAME))
+    throw new InvalidOperationException("GITHUB_USERNAME is missing.");
+if (string.IsNullOrEmpty(TOKEN))
+    throw new InvalidOperationException("GITHUB_TOKEN is missing.");
 
-if (string.IsNullOrEmpty(token) || string.IsNullOrEmpty(username) || string.IsNullOrEmpty(yearString))
-{
-    Console.WriteLine("Missing required environment variables.");
-    return;
-}
+int year = GetYear();
 
-if (!int.TryParse(yearString, out var year))
-{
-    Console.WriteLine("Invalid year.");
-    return;
-}
+if (year <= 0)
+    throw new InvalidOperationException("Year must be a positive integer.");
+if (year > DateTime.Now.Year)
+    throw new InvalidOperationException("Year cannot be in the future.");
 
-Console.WriteLine("Fetching repositories...");
+var client = new GitHubClient(USERNAME, TOKEN, year);
 
-var client = new GitHubClient(token, username, year);
-var repositories = await client.GetRepositories();
+Console.WriteLine($"Fetching repositories for {USERNAME} in {year}...");
+var repoData = await client.GetRepositories();
 
-StatCalculator calculator = new(repositories);
+var StatCalculator = new StatCalculator(repoData);
 
-Console.WriteLine($"Total Contributions: {calculator.GetLongestStreak()}");
+Console.WriteLine($"Total contributions: {StatCalculator.GetTotalContributions()}");
+Console.WriteLine($"Best day: {StatCalculator.GetBestDay()}");
+Console.WriteLine($"Busiest weekday: {StatCalculator.GetBusiestWeekday()}");
+Console.WriteLine($"Busiest month: {StatCalculator.GetBusiestMonth()}");
+Console.WriteLine($"Top language: {StatCalculator.GetTopLanguage()}");
+Console.WriteLine($"Longest streak: {StatCalculator.GetLongestStreak()}");

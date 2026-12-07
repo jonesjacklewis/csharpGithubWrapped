@@ -12,12 +12,9 @@ public class StatCalculator(ContributionsCollection contributions)
     public string GetBusiestWeekday() => days
         .GroupBy(d => d.Date.DayOfWeek)
         .OrderByDescending(g => g.Sum(d => d.ContributionCount))
-        .FirstOrDefault()?.MaxBy(d => d.ContributionCount)?.Date.DayOfWeek.ToString() ?? throw new Exception("No contribution days available");
-    public string GetBusiestMonth() => days
-        .GroupBy(d => d.Date.Month)
-        .OrderByDescending(g => g.Sum(d => d.ContributionCount))
-        .FirstOrDefault()?.MaxBy(d => d.ContributionCount)?.Date.ToString("MMMM") ?? throw new Exception("No contribution days available");
+        .First().Key.ToString() ?? throw new Exception("No contribution days available");
     public string GetTopLanguage() => contributions.CommitContributionsByRepository
+        .Where(r => r.Repository.PrimaryLanguage?.Name is not null)
         .GroupBy(r => r.Repository.PrimaryLanguage?.Name)
         .OrderByDescending(g => g.Sum(r => r.Contributions.TotalCount))
         .FirstOrDefault()?.Key ?? throw new Exception("No contribution languages available");
@@ -39,5 +36,16 @@ public class StatCalculator(ContributionsCollection contributions)
             }
         }
         return longestStreak;
+    }
+
+    public string GetBusiestMonth()
+    {
+        var monthIndexString = this.days.GroupBy(d => d.Date.Month)
+            .OrderByDescending(g => g.Sum(d => d.ContributionCount))
+            .First().Key.ToString() ?? throw new Exception("No contribution days available");
+
+        var monthIndex = int.Parse(monthIndexString);
+
+        return CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(monthIndex);
     }
 }

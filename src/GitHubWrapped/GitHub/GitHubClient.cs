@@ -15,10 +15,10 @@ public class GitHubClient
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
 
-    public GitHubClient(string token, string username, int year)
+    public GitHubClient(string username, string token, int year)
     {
-        Token = token;
         Username = username;
+        Token = token;
         StartDate = new DateTime(year, 1, 1, 0, 0, 0, DateTimeKind.Utc);
         EndDate = StartDate.AddYears(1).AddSeconds(-1);
 
