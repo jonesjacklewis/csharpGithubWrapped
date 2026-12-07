@@ -1,6 +1,8 @@
 # GitHub Wrapped
 
-**Your year on GitHub, summed up.** A small C# console app that pulls a year of your contributions from the GitHub GraphQL API and turns them into stats: your best day, your longest streak, what you wrote the most of, and more.
+**Your year on GitHub, summed up.** A C# console app that pulls a year of your contributions from the GitHub GraphQL API and turns them into stats (your best day, your longest streak, what you wrote the most of) plus a shareable page with a GitHub-style contribution heatmap.
+
+![The GitHub Wrapped page for 2026](docs/screenshot.png)
 
 ```text
 $ dotnet run --project src/GitHubWrapped
@@ -12,12 +14,18 @@ Busiest weekday: Friday
 Busiest month: December
 Top language: Go
 Longest streak: 4
+
+Saved your Wrapped page to /Users/you/github-wrapped/github_wrapped_jonesjacklewis_2026.html
 ```
 
 ## Features
 
 - ⭐ **Console report**: total contributions, best day, busiest weekday, busiest month, top language and longest streak for any year
-- ⭐⭐ **Shareable HTML page** *(coming next)*: a GitHub-style contribution heatmap with your stats alongside it
+- ⭐⭐ **Shareable HTML page**: one self-contained file (inline CSS, no JavaScript) with:
+  - stat cards for the year
+  - a GitHub-style **contribution heatmap**, with month labels and hover tooltips
+  - a **language breakdown** bar using GitHub's language colours
+  - the **repositories you created** that year
 - **One API call**: a single GraphQL query fetches everything for the year
 - **Tested offline**: the stats are tested against a saved real response, so the tests never touch the network
 
@@ -58,14 +66,23 @@ dotnet run --project src/GitHubWrapped
 
 Enter the year when asked. It must be a year that isn't in the future.
 
+The stats are printed to the console, and the page is saved as `github_wrapped_<username>_<year>.html` in the folder you ran it from. Open it in any browser:
+
+```bash
+open github_wrapped_jonesjacklewis_2026.html     # macOS
+```
+
+Generated pages are git-ignored.
+
 ## How it works
 
 1. **Fetch:** `GitHubClient` posts one GraphQL query (`GitHub/Query.graphql`) for the user's `contributionsCollection` between 1 January and 31 December of the chosen year. It asks for:
-   - the **contribution calendar**: a count for every day of the year
+   - the **contribution calendar**: a count and a shade (`contributionLevel`) for every day of the year
    - **repositories created** that year
    - **commits per repository**, each with the repo's primary language
 2. **Deserialise:** the response maps onto the classes in `GitHub/Models.cs`. GraphQL errors (which GitHub returns as `200 OK` with an `errors` list) are turned into exceptions with GitHub's own message.
 3. **Calculate:** `StatCalculator` flattens the calendar into one list of days and works out each stat with LINQ. The longest streak is a single pass over the days in date order.
+4. **Render:** `HtmlReport` builds the page with C# raw string literals. The heatmap is a CSS grid with `grid-auto-flow: column`, so the days fill each week's column from Sunday to Saturday. The first column is padded with blank cells when 1 January isn't a Sunday. GitHub's own `contributionLevel` (`NONE` to `FOURTH_QUARTILE`) picks each square's shade, so it matches your profile exactly. Text is HTML-escaped, and numbers and dates use the invariant culture so the CSS works whatever your machine's locale is.
 
 ## Project structure
 
@@ -77,8 +94,10 @@ github-wrapped/
 │   │   ├── GitHubClient.cs     # GraphQL request and error handling
 │   │   ├── Models.cs           # response classes
 │   │   └── Query.graphql       # the query (copied next to the built app)
-│   └── Stats/
-│       └── StatCalculator.cs   # all the stats
+│   ├── Stats/
+│   │   └── StatCalculator.cs   # all the stats
+│   └── Report/
+│       └── HtmlReport.cs       # the shareable HTML page
 └── tests/GitHubWrapped.Tests/
     ├── StatCalculatorTests.cs
     └── TestData/2026.json      # a saved real API response

@@ -484,3 +484,5 @@ $RECYCLE.BIN/
 *.swp
 
 temp.json
+# Generated Wrapped pages
+github_wrapped_*.html

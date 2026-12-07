@@ -42,6 +42,7 @@ public class ContributionDay
 {
     public DateTime Date { get; set; }
     public int ContributionCount { get; set; }
+    public string ContributionLevel { get; set; } = "";
 }
 
 public class RepositoryContributions

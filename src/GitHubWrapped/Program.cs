@@ -3,6 +3,7 @@ using System.Text;
 using DotNetEnv;
 using GitHubWrapped.GitHub;
 using GitHubWrapped.Stats;
+using GitHubWrapped.Report;
 
 static int GetYear()
 {
@@ -35,8 +36,16 @@ var repoData = await client.GetRepositories();
 var StatCalculator = new StatCalculator(repoData);
 
 Console.WriteLine($"Total contributions: {StatCalculator.GetTotalContributions()}");
-Console.WriteLine($"Best day: {StatCalculator.GetBestDay()}");
+Console.WriteLine($"Best day: {StatCalculator.GetBestDay():dddd d MMMM}");
 Console.WriteLine($"Busiest weekday: {StatCalculator.GetBusiestWeekday()}");
 Console.WriteLine($"Busiest month: {StatCalculator.GetBusiestMonth()}");
 Console.WriteLine($"Top language: {StatCalculator.GetTopLanguage()}");
 Console.WriteLine($"Longest streak: {StatCalculator.GetLongestStreak()}");
+
+var htmlReport = new HtmlReport(USERNAME, year, repoData);
+
+var reportPath = Path.GetFullPath($"github_wrapped_{USERNAME}_{year}.html");
+File.WriteAllText(reportPath, htmlReport.Render());
+
+Console.WriteLine();
+Console.WriteLine($"Saved your Wrapped page to {reportPath}");
